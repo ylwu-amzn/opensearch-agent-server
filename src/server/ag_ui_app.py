@@ -72,6 +72,7 @@ from server.run_routes import (  # noqa: E402
     get_run_events_route,
     get_run_route,
 )
+from server.run_routes_sync import create_run_sync_route  # noqa: E402
 
 def _init_tracing() -> None:
     """Initialize OpenTelemetry tracing.
@@ -589,6 +590,32 @@ async def create_run(
 ) -> StreamingResponse:
     """Start a new agent run and stream AG-UI events via SSE."""
     return create_run_route(
+        orchestrator=orch,
+        persistence=persistence,
+        input_data=input_data,
+        request=request,
+    )
+
+
+@app.post("/runs/sync", tags=["runs"])
+@rate_limit
+async def create_run_sync(
+    input_data: ValidatedRunAgentInput,
+    request: Request,
+    orch: AgentOrchestrator = Depends(get_orchestrator),
+) -> JSONResponse:
+    """Sync (non-streaming) variant of POST /runs.
+
+    Runs the same agent through the same orchestrator but accumulates the AG-UI
+    event stream into a single JSON envelope instead of returning SSE. Suitable
+    for callers wanting OpenSearch search-API-like one-shot semantics — one
+    HTTP request, one JSON response, no SSE plumbing.
+
+    Same input schema (RunAgentInput) as /runs. Response shape:
+        {threadId, runId, messages, state, result?, extras?}
+    on success (200), or {"error": {"code","message"}} on RUN_ERROR (500).
+    """
+    return await create_run_sync_route(
         orchestrator=orch,
         persistence=persistence,
         input_data=input_data,

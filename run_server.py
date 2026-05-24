@@ -79,17 +79,22 @@ def main() -> None:
     )
     log_info_event(
         logger,
-        f"  POST /runs    -> http://{host}:{port}/runs",
+        f"  POST /runs       -> http://{host}:{port}/runs",
         "server.endpoint",
     )
     log_info_event(
         logger,
-        f"  GET  /agents  -> http://{host}:{port}/agents",
+        f"  POST /runs/sync  -> http://{host}:{port}/runs/sync",
+        "server.endpoint_sync",
+    )
+    log_info_event(
+        logger,
+        f"  GET  /agents     -> http://{host}:{port}/agents",
         "server.agents_endpoint",
     )
     log_info_event(
         logger,
-        f"  GET  /health  -> http://{host}:{port}/health",
+        f"  GET  /health     -> http://{host}:{port}/health",
         "server.health_endpoint",
     )
 
